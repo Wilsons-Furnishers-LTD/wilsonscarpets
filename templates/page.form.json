@@ -19,6 +19,7 @@
             "heading": "We'll come to you!",
             "intro": "<p>We have a flooring expert in your area. Please tell us a bit more about your project.</p>",
             "start_label": "Let's go",
+            "contact_position": "start",
             "contact_heading": "Finally, how can we reach you?",
             "contact_text": "We'll be in touch to arrange your home visit.",
             "submit_label": "Book my home visit",

@@ -27,7 +27,7 @@
             {{- store_content | metafield_tag -}}
         {%- else -%}
             {%- comment -%} Blank lines start a new paragraph; single line breaks are kept {%- endcomment -%}
-            {%- assign paragraphs = store_content.value | escape | newline_to_br | strip_newlines | split: '<br /><br />' -%}
+            {%- assign paragraphs = store_content.value | newline_to_br | strip_newlines | split: '<br /><br />' -%}
             {%- for paragraph in paragraphs -%}
                 {%- assign paragraph_text = paragraph | remove: '<br />' | strip -%}
                 {%- if paragraph_text != blank -%}<p>{{ paragraph | strip }}</p>{%- endif -%}

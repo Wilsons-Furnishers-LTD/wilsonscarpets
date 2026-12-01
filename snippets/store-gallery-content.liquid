@@ -25,6 +25,7 @@
     {%- if store_content.value != blank -%}
         {%- if store_content.type == 'rich_text_field' -%}
             {{- store_content | metafield_tag -}}
+            {{ store_content | newline_to_br }}
         {%- else -%}
             {%- comment -%} Blank lines start a new paragraph; single line breaks are kept {%- endcomment -%}
             {%- assign paragraphs = store_content.value | escape | newline_to_br | strip_newlines | split: '<br /><br />' -%}

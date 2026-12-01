@@ -27,7 +27,11 @@
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--mobile-nav-margin));
     mask-image: linear-gradient(to bottom, transparent, #000 var(--mobile-nav-margin));
     pointer-events: none;
+    transition: transform 0.3s ease;
   }
+}
+.mobile-nav--hidden {
+  transform: translateY(100%);
 }
 .mobile-nav__list {
   display: flex;

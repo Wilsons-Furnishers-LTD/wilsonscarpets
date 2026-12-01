@@ -20,3 +20,39 @@ document.addEventListener('click', event => {
 
     searchToggle.click();
 });
+
+// The bar slides out of view at the bottom when scrolling down, once past the first 50px of the page,
+// and slides back in when scrolling up. It also comes back when a link in it gets keyboard focus
+const mobileNav = document.querySelector('.mobile-nav');
+
+if (mobileNav) {
+    const hideAfter = 50;
+    // Ignores small scroll movements, so it doesn't flicker
+    const tolerance = 5;
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+
+    const update = () => {
+        ticking = false;
+        const scrollY = window.scrollY;
+        const delta = scrollY - lastScrollY;
+
+        if (scrollY <= hideAfter) {
+            mobileNav.classList.remove('mobile-nav--hidden');
+        } else if (Math.abs(delta) < tolerance) {
+            return;
+        } else {
+            mobileNav.classList.toggle('mobile-nav--hidden', delta > 0);
+        }
+
+        lastScrollY = scrollY;
+    };
+
+    window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(update);
+    }, { passive: true });
+
+    mobileNav.addEventListener('focusin', () => mobileNav.classList.remove('mobile-nav--hidden'));
+}

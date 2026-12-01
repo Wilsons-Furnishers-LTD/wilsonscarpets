@@ -575,7 +575,8 @@
                             city: '',
                             schedule: '',
                             schedule_text: '',
-                            featured_store: ''
+                            // Boolean metaobject field; the rest of this file checks for '1'
+                            featured_store: (store.featured_store === true || store.featured_store === 'true') ? '1' : ''
                         }
                     }))
             };

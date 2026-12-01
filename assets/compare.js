@@ -58,13 +58,16 @@ class Compare {
             this.openModal();
         });
 
-        let compareButtons = document.querySelectorAll('.compare-button');
-        let that = this;
-        compareButtons.forEach(compareButton => {
-            compareButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                that.handleCompareClick(compareButton);
-            });
+        // Delegated, so buttons added after page load also work, e.g. collection
+        // pages 2+ that tag-filters.js loads in place
+        document.addEventListener('click', event => {
+            const compareButton = event.target.closest('.compare-button');
+
+            // Skips buttons another handler already dealt with, e.g. recently viewed on the comparison page
+            if (!compareButton || event.defaultPrevented) return;
+
+            event.preventDefault();
+            this.handleCompareClick(compareButton);
         });
 
         const clearButton = document.getElementById('clear-product-ids');

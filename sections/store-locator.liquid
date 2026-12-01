@@ -32,7 +32,6 @@
                     "long": {{ store.store_finder_long.value | json }},
                     "place_id": {{ store.store_finder_place_id.value | json }},
                     "opening_times": {{ store.store_opening_times.value | json }},
-                    "featured_store": {{ store.featured_store.value | default: false | json }},
                     "thumbnail": {% if store.store_finder_thumbnail != blank %}{{ store.store_finder_thumbnail | image_url: width: 600 | json }}{% else %}""{% endif %},
                     {%- comment -%} Store link: the Store Finder Page URL field, or the store page itself if that's empty {%- endcomment -%}
                     "url": {{ store.store_finder_page_url.value | append: '' | strip | default: store.system.url | json }}

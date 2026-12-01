@@ -28,29 +28,29 @@
       "disabled": true,
       "settings": {}
     },
-    "full_store_page_a4UMmL": {
+    "full_store_page_4NNezG": {
       "type": "full-store-page",
       "blocks": {
-        "banner_EC7wrC": {
+        "banner_ykRbYc": {
           "type": "banner",
           "settings": {
             "map_zoom": 15
           }
         },
-        "gallery_xYFF7P": {
+        "gallery_VwLpdJ": {
           "type": "gallery",
           "settings": {
             "heading": "About the store"
           }
         },
-        "map_PaJhBH": {
+        "map_inbMGM": {
           "type": "map",
           "settings": {
             "zoom": 15,
             "height": 450
           }
         },
-        "reviews_DnUTCF": {
+        "reviews_NX8mJG": {
           "type": "reviews",
           "settings": {
             "heading": "Google Reviews",
@@ -60,10 +60,10 @@
         }
       },
       "block_order": [
-        "banner_EC7wrC",
-        "gallery_xYFF7P",
-        "map_PaJhBH",
-        "reviews_DnUTCF"
+        "banner_ykRbYc",
+        "gallery_VwLpdJ",
+        "map_inbMGM",
+        "reviews_NX8mJG"
       ],
       "name": "Full Store Page",
       "settings": {}
@@ -71,6 +71,6 @@
   },
   "order": [
     "main",
-    "full_store_page_a4UMmL"
+    "full_store_page_4NNezG"
   ]
 }

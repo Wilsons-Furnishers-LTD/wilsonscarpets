@@ -194,7 +194,7 @@ html.compare-modal-is-open {
 }
 .compare-modal-container .compare-modal__grids {
   grid-area: content;
-  overflow-y: hidden;
+  overflow-y: scroll;
   overflow-x: auto;
   flex: 1 0 auto;
 }

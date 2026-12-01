@@ -209,8 +209,7 @@ html.compare-modal-is-open {
     }
     .compare-modal__grids {
         grid-area: content;
-        // Full height, so only the modal scrolls vertically. Still scrolls sideways
-        overflow-y: hidden;
+        overflow-y: scroll;
         overflow-x: auto;
         // Under 900px the modal is a flex column: fill the remaining height, but don't shrink below the table
         flex: 1 0 auto;

@@ -282,6 +282,7 @@ main.main-content {
 }
 .store-gallery__text a {
   color: #414B52;
+  font-weight: 700;
   text-decoration: underline;
 }
 

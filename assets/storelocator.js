@@ -1880,17 +1880,7 @@
             // }        
             return true;
         }
-        // showErrors is true when someone clicks "Use my location", so a failure tells them why.
-        // The automatic check after the map loads stays quiet.
-        function loadGeolocationInit(showErrors = false) {
-            const showLocationError = message => {
-                if (showErrors) jQuery('#results-empty').html('<h5 class="alert alert-danger">' + message + '</h5>');
-            };
-
-            if (!navigator.geolocation) {
-                showLocationError('Your browser doesn\'t support finding your location. Please enter your postcode instead.');
-                return;
-            }
+        function loadGeolocationInit() {
 
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(function(position) {
@@ -1918,17 +1908,7 @@
 
                     //            document.getElementById("longitude").value = position.coords.longitude;
 
-                }.bind(this), function(error) {
-                    console.warn('Unable to get location', error);
-
-                    if (error.code === error.PERMISSION_DENIED) {
-                        showLocationError('Location access is blocked. Allow location for this site in your browser settings, or enter your postcode instead.');
-                    } else if (error.code === error.TIMEOUT) {
-                        showLocationError('Finding your location took too long. Please try again or enter your postcode instead.');
-                    } else {
-                        showLocationError('We couldn\'t find your location. Please check location services are turned on, or enter your postcode instead.');
-                    }
-                }.bind(this), { timeout: 10000, maximumAge: 300000 });
+                }.bind(this), function(error) {}.bind(this));
             }
 
         }
@@ -2768,7 +2748,7 @@
         });
         jQuery(document).on('click', '#getbylocal', function() {
             
-            loadGeolocationInit(true);
+            loadGeolocationInit();
         });
         jQuery(document).on('click', '.map-tab-mobile-bnt-item', function(e) {
             

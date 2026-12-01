@@ -278,10 +278,7 @@ main.main-content {
   line-height: 30px;
 }
 .store-gallery__text p {
-  margin: 0 0 1.2em;
-}
-.store-gallery__text p:last-child {
-  margin-bottom: 0;
+  margin: 0;
 }
 .store-gallery__text a {
   color: #ba3c3d;

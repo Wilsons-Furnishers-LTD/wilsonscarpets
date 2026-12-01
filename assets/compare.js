@@ -58,10 +58,13 @@ class Compare {
             this.openModal();
         });
 
-        // Delegated, so buttons on product cards swapped in by the asynchronous collection filters still work
+        // Delegated, so buttons added after page load also work, e.g. collection
+        // pages 2+ that tag-filters.js loads in place
         document.addEventListener('click', event => {
             const compareButton = event.target.closest('.compare-button');
-            if (!compareButton) return;
+
+            // Skips buttons another handler already dealt with, e.g. recently viewed on the comparison page
+            if (!compareButton || event.defaultPrevented) return;
 
             event.preventDefault();
             this.handleCompareClick(compareButton);
@@ -240,9 +243,9 @@ class Compare {
     }
 
     updateOpenButton() {
-        if (!this.openButton) return;
-
         const count = this.getProducts().length;
+
+        if (!this.openButton) return;
 
         this.openButton.hidden = !count;
         this.openButton.setAttribute('aria-label', `Compare products (${count})`);
@@ -480,6 +483,9 @@ class Compare {
 
         this.renderNav();
         this.renderGrid();
+
+        // Nothing left to compare, so close the modal as clearing does
+        if (!products.length) this.closeModal();
     }
 
     // Shared between the modal and the comparison page, so a product is only fetched once
@@ -1447,8 +1453,6 @@ class RecentlyViewed {
             grid.querySelectorAll('.compare-button').forEach(button => {
                 button.addEventListener('click', event => {
                     event.preventDefault();
-                    // Keeps the delegated .compare-button handler in bindModalEvents from also running
-                    event.stopPropagation();
                     onCompare(button);
                 });
             });

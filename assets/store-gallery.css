@@ -285,6 +285,9 @@ main.main-content {
   font-weight: 700;
   text-decoration: underline;
 }
+.store-gallery__text a strong {
+  font-weight: 700;
+}
 
 @supports (overflow: clip) {
   .template-metaobject #wrapper {

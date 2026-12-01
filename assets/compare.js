@@ -58,16 +58,13 @@ class Compare {
             this.openModal();
         });
 
-        // Delegated, so buttons added after page load also work, e.g. collection
-        // pages 2+ that tag-filters.js loads in place
-        document.addEventListener('click', event => {
-            const compareButton = event.target.closest('.compare-button');
-
-            // Skips buttons another handler already dealt with, e.g. recently viewed on the comparison page
-            if (!compareButton || event.defaultPrevented) return;
-
-            event.preventDefault();
-            this.handleCompareClick(compareButton);
+        let compareButtons = document.querySelectorAll('.compare-button');
+        let that = this;
+        compareButtons.forEach(compareButton => {
+            compareButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                that.handleCompareClick(compareButton);
+            });
         });
 
         const clearButton = document.getElementById('clear-product-ids');
@@ -674,7 +671,48 @@ class Compare {
         return productCard;
     }
 
+    // The custom.specifications metafield (templates/product.compare.liquid) as label/value pairs,
+    // from its "Label: Value" lines, matching snippets/product-specifications.liquid
+    getMetafieldSpecifications(product) {
+        const lines = product.metafields?.specifications;
+
+        if (!Array.isArray(lines)) return [];
+
+        return lines
+            .filter(line => typeof line === 'string' && line.includes(':'))
+            .map(line => {
+                const index = line.indexOf(':');
+
+                return { label: line.slice(0, index).trim(), value: line.slice(index + 1).trim() };
+            })
+            .filter(({ label, value }) => label && value);
+    }
+
+    // Labels from the products' custom.specifications metafields that aren't already a tag specification row
+    getMetafieldSpecificationLabels(type, products) {
+        const existing = new Set(this.getSpecifications(type).map(label => label.toLowerCase()));
+        const labels = new Map();
+
+        products.forEach(product => {
+            this.getMetafieldSpecifications(product).forEach(({ label }) => {
+                const key = label.toLowerCase();
+
+                if (!existing.has(key) && !labels.has(key)) labels.set(key, label);
+            });
+        });
+
+        return [...labels.values()];
+    }
+
+    // The custom.specifications metafield value wins over the "Label_" tag
     getSpecificationValue(product, specification) {
+        const metafieldValue = this.getMetafieldSpecifications(product)
+            .filter(({ label }) => label.toLowerCase() === specification.toLowerCase())
+            .map(({ value }) => value)
+            .join(', ');
+
+        if (metafieldValue) return metafieldValue;
+
         const prefix = `${specification}_`;
 
         const value = (product.tags || [])
@@ -876,7 +914,7 @@ class Compare {
             this.createRow('Stock', products, product => this.createStockValue(product))
         );
 
-        this.getSpecifications(type)
+        [...this.getSpecifications(type), ...this.getMetafieldSpecificationLabels(type, products)]
             // Skip specifications none of the products have
             .filter(specification => products.some(product => this.getSpecificationValue(product, specification) !== '-'))
             .forEach(specification => {

@@ -439,7 +439,7 @@ html.compare-modal-is-open {
         padding-bottom: 20px;
         margin-right: 12px;
         margin-left: -40px;
-        padding-left: 40px;
+        padding-left: 15px;
         padding-top: 20px;
         align-items: center;
         background-color: v.$wilson-grey;
@@ -692,9 +692,6 @@ html.compare-modal-is-open {
             padding: 10px 10px 10px 15px;
             display: flex;
             align-items: center;
-            @media screen and (min-width: 476px) {
-                padding-left: 40px;
-            }
         }
         .specification-value {
             text-align: center;
@@ -801,6 +798,10 @@ html.compare-modal-is-open {
     overflow-y: hidden;
     overflow-x: scroll;
     position: relative;
+    @media screen and (min-width: 476px) {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
     &:after {
         height: 3px;
         width: calc(100% + 30px);
@@ -827,6 +828,9 @@ html.compare-modal-is-open {
         z-index: 2;
         @media screen and (max-width: 475px) {
             height: 40px;
+        }
+        @media screen and (min-width: 476px) and (max-width: 899px) {
+            height: 42px;
         }
         &:after {
             height: 3px;

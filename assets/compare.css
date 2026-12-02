@@ -411,7 +411,7 @@ html.compare-modal-is-open {
   padding-bottom: 20px;
   margin-right: 12px;
   margin-left: -40px;
-  padding-left: 40px;
+  padding-left: 15px;
   padding-top: 20px;
   align-items: center;
   background-color: #414B52;
@@ -656,11 +656,6 @@ html.compare-modal-is-open {
   display: flex;
   align-items: center;
 }
-@media screen and (min-width: 476px) {
-  .compare-modal__product-grid .specification {
-    padding-left: 40px;
-  }
-}
 .compare-modal__product-grid .specification-value {
   text-align: center;
   padding: 10px 12px;
@@ -765,6 +760,12 @@ html.compare-modal-is-open {
   overflow-x: scroll;
   position: relative;
 }
+@media screen and (min-width: 476px) {
+  .compare-modal__nav, .comparison-page__nav {
+        padding-left: 15px;
+        padding-right: 15px;
+  }
+}
 .compare-modal__nav:after, .comparison-page__nav:after {
   height: 3px;
   width: calc(100% + 30px);
@@ -795,6 +796,11 @@ html.compare-modal-is-open {
 @media screen and (max-width: 475px) {
   .compare-modal__nav a, .comparison-page__nav a {
     height: 40px;
+  }
+}
+@media screen and (min-width: 476px) and (max-width: 899px) {
+  .compare-modal__nav a, .comparison-page__nav a {
+    height: 42px;
   }
 }
 .compare-modal__nav a:after, .comparison-page__nav a:after {

@@ -10,6 +10,8 @@ class Compare {
         this.viewFullLink = options.products ? null : document.querySelector('.compare-modal__view-full');
         this.addProductContainer = options.products ? null : document.querySelector('.compare-modal__add-product');
         this.productsByType = new Map();
+        // The label column is wider above 475px, see the labelColumnWidth getter
+        this.labelColumnQuery = window.matchMedia('(min-width: 476px)');
         // The product columns are narrower below 500px, see the productColumnWidth getter
         this.extraSmallScreenQuery = window.matchMedia('(max-width: 499px)');
         // Types where someone tried to add a product past the limit, which shows the limit warning
@@ -31,7 +33,7 @@ class Compare {
 
         if (!this.products) this.bindModalEvents();
 
-        // Resize the columns of the tables already shown when crossing 769px or 500px
+        // Resize the columns of the tables already shown when crossing 476px or 500px
         const resizeColumns = () => {
             if (!this.gridsContainer) return;
 
@@ -41,6 +43,7 @@ class Compare {
             this.updateGridWidths();
         };
 
+        this.labelColumnQuery.addEventListener('change', resizeColumns);
         this.extraSmallScreenQuery.addEventListener('change', resizeColumns);
 
         this.renderNav();
@@ -806,7 +809,7 @@ class Compare {
     }
 
     get labelColumnWidth() {
-        return 120;
+        return this.labelColumnQuery.matches ? 170 : 120;
     }
 
     get productColumnWidth() {

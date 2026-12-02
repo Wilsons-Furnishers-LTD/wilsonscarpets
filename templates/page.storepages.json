@@ -49,21 +49,12 @@
             "zoom": 15,
             "height": 450
           }
-        },
-        "reviews_6WdPik": {
-          "type": "reviews",
-          "settings": {
-            "heading": "Google Reviews",
-            "max_reviews": 5,
-            "min_rating": 4
-          }
         }
       },
       "block_order": [
         "banner_EC7wrC",
         "gallery_xYFF7P",
-        "map_PaJhBH",
-        "reviews_6WdPik"
+        "map_PaJhBH"
       ],
       "name": "Full Store Page",
       "settings": {}

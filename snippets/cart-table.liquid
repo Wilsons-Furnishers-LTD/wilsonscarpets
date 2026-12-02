@@ -81,7 +81,7 @@
                   </li>
                 {% endif %}
               {% endfor %}
-              {% if item.product.type == 'Laminate' or item.product.type == 'LVT' or item.product.type == 'Real Wood' %}
+              {% if item.product.type == 'Laminate' or item.product.type == 'LVT' %}
                 {% for tag in item.product.tags %}
                   {% if tag contains 'Pack Size (M²)_' %}
                     {% assign packSizePerSQM = tag | replace: 'Pack Size (M²)_', '' | split: 'm' | first | plus: 0 %}
@@ -181,7 +181,7 @@
 
             <div
               class="js-qty"
-              {% if item.product.type == 'Laminate' or item.product.type == 'LVT' or item.product.type == 'Real Wood' %}
+              {% if item.product.type == 'Laminate' or item.product.type == 'LVT' %}
               {% for tag in item.product.tags %}
               {% if tag contains 'Pack Size (M²)_' %}
               {% assign packSizePerSQM = tag | replace: 'Pack Size (M²)_', '' | split: 'm' | first | plus: 0 %}

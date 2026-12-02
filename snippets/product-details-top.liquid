@@ -72,7 +72,7 @@
         {% else %}
           {% assign wasPrice = RRPPrice | times: 100 | money | prepend: 'RRP ' | append: afterText %}
         {% endif %}
-      {% elsif product.type == 'Laminate' or product.type == 'LVT' or product.type == 'Real Wood' %}
+      {% elsif product.type == 'Laminate' or product.type == 'LVT' %}
         <h2>{{ beforeText }}{{ product.price | divided_by: packSizePerSQM | money }}{{ afterText }}</h2>
 
         {% if product.compare_at_price > product.price %}

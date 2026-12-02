@@ -21,7 +21,7 @@
   {% if product.type == 'Carpet' or product.type == 'Carpets' or product.type == 'Vinyl' or product.type == 'Artificial Grass' %}
     <meta name="twitter:data1" content="{% if product.price_varies %}From {% endif %}{{ product.price | money_without_currency | strip_html }}" />
     <meta property="og:price:amount" content="{{ product.price | money_without_currency }}" />
-  {% elsif product.type == 'Laminate' or product.type == 'LVT' or product.type == 'Real Wood' %}
+  {% elsif product.type == 'Laminate' or product.type == 'LVT' %}
     <meta name="twitter:data1" content="{% if product.price_varies %}From {% endif %}{{ product.price | divided_by: packSizePerSQM | money_without_currency | strip_html }}" />
   {% else %}
     <meta name="twitter:data1" content="{% if product.price_varies %}From {% endif %}{{ product.price | divided_by: packSizePerSQM | money_without_currency | strip_html }}" />

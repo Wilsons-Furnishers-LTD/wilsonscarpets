@@ -136,7 +136,7 @@
         {% if product.type == 'Carpet' or product.type == 'Carpets' or product.type == 'Vinyl' or product.type == 'Artificial Grass' %}
             {% assign needsToShowStandardVariant = false %}
         {% endif %}
-        {% if product.type == 'Laminate' or product.type == 'LVT' or product.type == 'Real Wood' %}
+        {% if product.type == 'Laminate' or product.type == 'LVT' %}
             {% assign needsToShowStandardVariant = false %}
         {% endif %}
         
@@ -727,7 +727,7 @@
                         </div>
                     </div>
                 {% else %}
-                    {% if product.type == 'Laminate' or product.type == 'LVT' or product.type == 'Real Wood' %}
+                    {% if product.type == 'Laminate' or product.type == 'LVT' %}
                         <div class="option option-laminate">
                             <h2>Price Calculator</h2>
                             <input type="hidden" id="laminateLinnWork" name="properties[Size]" value="{{ packSizePerSQM }}M² For 1 Packs">

@@ -6,7 +6,7 @@
   {% endfor %}
   {% if product.type == 'Carpet' or product.type == 'Carpets' or product.type == 'Vinyl' or product.type == 'Artificial Grass' %}
     <meta property="og:price:amount" content="{{ product.price | money_without_currency }}" />
-  {% elsif product.type == 'Laminate' or product.type == 'LVT' or product.type == 'Real Wood' %}
+  {% elsif product.type == 'Laminate' or product.type == 'LVT' %}
     <meta property="og:price:amount" content="{{ product.price | divided_by: packSizePerSQM | money_without_currency }}" />
   {% else %}
     <meta property="og:price:amount" content="{{ product.price | divided_by: packSizePerSQM | money_without_currency }}" />

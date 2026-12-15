@@ -302,11 +302,31 @@ class Compare {
     }
 
     handleCompareClick(button) {
-        const { handle, type, variantId } = button.dataset;
+        const { handle, type } = button.dataset;
+        // On the product page, the variant for the options chosen in the add to basket form, else the button's own
+        const formVariantId = Compare.getFormVariantId(button);
+        const variantId = formVariantId || button.dataset.variantId;
 
         Compare.trackFirstClick(button, 'button');
-        this.addProduct(handle, type, variantId ? Number(variantId) : null);
+        this.addProduct(handle, type, variantId ? Number(variantId) : null, 'button', Compare.getCardPriceLabel(button), Boolean(formVariantId));
         this.openModal();
+    }
+
+    // The variant picked with the options in the product page's add to basket form (snippets/product-details.liquid).
+    // Only for buttons on the product page, which have a variant; collection buttons add the whole product
+    static getFormVariantId(button) {
+        if (!button.dataset.variantId) return null;
+
+        const select = document.querySelector('form[action="/cart/add"] [name="id"]');
+
+        return select?.value || null;
+    }
+
+    // On a collection page, the "From" before the price on the product card the button is in, so the table can show it too
+    static getCardPriceLabel(button) {
+        const price = button.closest('.item')?.querySelector('.product-price .price');
+
+        return /^\s*From\b/i.test(price?.textContent || '') ? 'From' : null;
     }
 
     openModal() {
@@ -379,7 +399,10 @@ class Compare {
 
     // source is where it was added from, "button" for compare buttons or "add_panel" for the add product panel
     // On the comparison page it's added to the products on the page and the page's URL, not local storage
-    addProduct(handle, type, variantId = null, source = 'button') {
+    // priceLabel is the word before the price on the product card, like "From", when there is one
+    // chosenOptions is true when the variant is the one picked with the options in the add to basket form, so all
+    // its options (size too) are shown
+    addProduct(handle, type, variantId = null, source = 'button', priceLabel = null, chosenOptions = false) {
         const products = [...this.getProducts()];
         const key = Compare.getEntryKey({ handle, variant: variantId });
 
@@ -394,7 +417,10 @@ class Compare {
         const isNewCategory = sameTypeCount === 0;
 
         // Buttons on the product page are per colour, so save which variant was picked
-        products.push(variantId ? { type, handle, variant: variantId } : { type, handle });
+        const entry = variantId ? { type, handle, variant: variantId } : { type, handle };
+        if (priceLabel) entry.priceLabel = priceLabel;
+        if (variantId && chosenOptions) entry.chosenOptions = true;
+        products.push(entry);
 
         if (this.products) {
             this.products = products;
@@ -542,7 +568,7 @@ class Compare {
         const values = variant.options || [variant.option1, variant.option2, variant.option3].filter(Boolean);
 
         return values
-            .filter((value, index) => !this.isSizeOption(optionNames[index]))
+            .filter((value, index) => product.chosenOptions || !this.isSizeOption(optionNames[index]))
             .join(' / ');
     }
 
@@ -741,8 +767,11 @@ class Compare {
         return packSize > 0 ? packSize : null;
     }
 
-    // From the "Before Label_" tag, e.g. "Before Label_From" -> "From", else "Only", matching snippets/product-details-top.liquid
+    // The word before the price on the product card it was added from (like "From"), else the "Before Label_" tag,
+    // e.g. "Before Label_From" -> "From", matching snippets/product-details-top.liquid, else "Only"
     getPriceLabel(product) {
+        if (product.priceLabel) return product.priceLabel;
+
         const prefix = 'Before Label_';
         const tag = (product.tags || []).filter(tag => tag.includes(prefix)).pop();
         const label = tag ? tag.replace(prefix, '').trim() : '';
@@ -757,8 +786,10 @@ class Compare {
 
         // These are priced per pack, so show them per m² like the product page
         const packSize = (isPackPriced && this.getPackSize(product)) || 1;
-        const priceCents = Math.round(product.price / packSize);
-        const rrpPrice = this.getRrpPrice(product, priceCents / 100, true, packSize);
+        // The chosen variant's price, else the product's lowest price
+        const variant = product.selectedVariant;
+        const priceCents = Math.round((variant ? variant.price : product.price) / packSize);
+        const rrpPrice = this.getRrpPrice(variant ? { ...product, variants: [variant] } : product, priceCents / 100, true, packSize);
 
         if (rrpPrice) {
             const rrp = document.createElement('s');
@@ -1008,6 +1039,8 @@ class Compare {
                         ...product,
                         compareKey: Compare.getEntryKey(entry),
                         selectedVariant: this.getSelectedVariant(product, entry.variant),
+                        priceLabel: entry.priceLabel || null,
+                        chosenOptions: Boolean(entry.chosenOptions),
                     };
                 });
 

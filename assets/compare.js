@@ -305,8 +305,15 @@ class Compare {
         const { handle, type, variantId } = button.dataset;
 
         Compare.trackFirstClick(button, 'button');
-        this.addProduct(handle, type, variantId ? Number(variantId) : null);
+        this.addProduct(handle, type, variantId ? Number(variantId) : null, 'button', Compare.getCardPriceLabel(button));
         this.openModal();
+    }
+
+    // On a collection page, the "From" before the price on the product card the button is in, so the table can show it too
+    static getCardPriceLabel(button) {
+        const price = button.closest('.item')?.querySelector('.product-price .price');
+
+        return /^\s*From\b/i.test(price?.textContent || '') ? 'From' : null;
     }
 
     openModal() {
@@ -379,7 +386,8 @@ class Compare {
 
     // source is where it was added from, "button" for compare buttons or "add_panel" for the add product panel
     // On the comparison page it's added to the products on the page and the page's URL, not local storage
-    addProduct(handle, type, variantId = null, source = 'button') {
+    // priceLabel is the word before the price on the product card, like "From", when there is one
+    addProduct(handle, type, variantId = null, source = 'button', priceLabel = null) {
         const products = [...this.getProducts()];
         const key = Compare.getEntryKey({ handle, variant: variantId });
 
@@ -394,7 +402,9 @@ class Compare {
         const isNewCategory = sameTypeCount === 0;
 
         // Buttons on the product page are per colour, so save which variant was picked
-        products.push(variantId ? { type, handle, variant: variantId } : { type, handle });
+        const entry = variantId ? { type, handle, variant: variantId } : { type, handle };
+        if (priceLabel) entry.priceLabel = priceLabel;
+        products.push(entry);
 
         if (this.products) {
             this.products = products;
@@ -741,8 +751,11 @@ class Compare {
         return packSize > 0 ? packSize : null;
     }
 
-    // From the "Before Label_" tag, e.g. "Before Label_From" -> "From", else "Only", matching snippets/product-details-top.liquid
+    // The word before the price on the product card it was added from (like "From"), else the "Before Label_" tag,
+    // e.g. "Before Label_From" -> "From", matching snippets/product-details-top.liquid, else "Only"
     getPriceLabel(product) {
+        if (product.priceLabel) return product.priceLabel;
+
         const prefix = 'Before Label_';
         const tag = (product.tags || []).filter(tag => tag.includes(prefix)).pop();
         const label = tag ? tag.replace(prefix, '').trim() : '';
@@ -1008,6 +1021,7 @@ class Compare {
                         ...product,
                         compareKey: Compare.getEntryKey(entry),
                         selectedVariant: this.getSelectedVariant(product, entry.variant),
+                        priceLabel: entry.priceLabel || null,
                     };
                 });
 

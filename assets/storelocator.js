@@ -443,11 +443,13 @@
                 map.setMapTypeId('styled_map');
                 infowindow = new google.maps.InfoWindow();
                 bounds = new google.maps.LatLngBounds();
-                new google.maps.places.SearchBox(ifyInputAddress);
+                // Only Autocomplete on the address box - a SearchBox here as well doubled the Places suggestion requests
                 var tags_input = [];
                 if (priority_search != 'global') {
                     const options = {
                         componentRestrictions: { country: priority_search },
+                        // searchLocation() geocodes the typed address itself, so only the place ID is needed (no billed Place Details fields)
+                        fields: ['place_id'],
                     };
                     const autocomplete = new google.maps.places.Autocomplete(ifyInputAddress, options);
                     google.maps.event.addListener(autocomplete, 'place_changed', function() {
@@ -455,7 +457,7 @@
                     });
                 }
                 else {
-                    const autocomplete = new google.maps.places.Autocomplete(ifyInputAddress);
+                    const autocomplete = new google.maps.places.Autocomplete(ifyInputAddress, { fields: ['place_id'] });
                     google.maps.event.addListener(autocomplete, 'place_changed', function() {
                         searchLocation(null);
                     });

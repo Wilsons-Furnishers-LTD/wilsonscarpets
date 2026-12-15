@@ -278,7 +278,23 @@
                 }
             }
 
-            window.storeLoadGoogleMaps(init);
+            // Each Place Details request is billed, so only make it when the section is about to scroll into view.
+            // The section is hidden until reviews load, so watch a zero-height marker placed just before it.
+            function load() { window.storeLoadGoogleMaps(init); }
+            if ('IntersectionObserver' in window) {
+                var marker = document.createElement('div');
+                marker.setAttribute('aria-hidden', 'true');
+                root.parentNode.insertBefore(marker, root);
+                var observer = new IntersectionObserver(function (entries) {
+                    if (!entries.some(function (e) { return e.isIntersecting; })) return;
+                    observer.disconnect();
+                    marker.remove();
+                    load();
+                }, { rootMargin: '400px 0px' });
+                observer.observe(marker);
+            } else {
+                load();
+            }
         })();
     </script>
 {% elsif request.design_mode %}

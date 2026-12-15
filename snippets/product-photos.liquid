@@ -100,10 +100,10 @@
                                                 <picture>
                                                     <source media="(min-width: 1024px)" srcset="{{ variant.image | img_url: '600x600' }}">
                                                     <source srcset="{{ variant.image | img_url: '860x860' }}">
-                                                    <img class="product-photo-image" src="{{ variant.image | img_url: '600x600' }}" alt="{{ color }}"/>
+                                                    <img class="product-photo-image" src="{{ variant.image | img_url: '600x600' }}" alt="{{ color }}" loading="lazy"/>
                                                 </picture>
                                             </a>
-                                            <span class="zoom-mobile"><img src="{{ variant.image | img_url: '600x600' }}" alt="" /></span>
+                                            <span class="zoom-mobile"><img src="{{ variant.image | img_url: '600x600' }}" alt="" loading="lazy" /></span>
                                         {% assign image_exclude = image_exclude | append: variant.image.src | append: "<|>" %}
                                     {% break %}
                                 {% endunless %}
@@ -132,10 +132,10 @@
                                 <picture>
                                     <source media="(min-width: 1024px)" srcset="{{ image | img_url: '600x600' }}">
                                     <source srcset="{{ image | img_url: '860x860' }}">
-                                    <img width="600" height="600" src="{{ image | img_url: '600x600' }}" alt="{{ product.title | escape }}"/>
+                                    <img width="600" height="600" src="{{ image | img_url: '600x600' }}" alt="{{ product.title | escape }}" loading="lazy"/>
                                 </picture>
                             </a>
-                            <span class="zoom-mobile"><img src="{{ image | img_url: '860x860' }}" alt="" /></span>
+                            <span class="zoom-mobile"><img src="{{ image | img_url: '860x860' }}" alt="" loading="lazy" /></span>
                         </div>
                     {% endunless %}
                 {% else %}
@@ -145,10 +145,10 @@
                             <picture>
                             <source media="(min-width: 1024px)" srcset="{{ image | img_url: '600x600' }}">
                                 <source srcset="{{ image | img_url: '860x860' }}">
-                                <img src="{{ image | img_url: '600x600' }}" alt="{{ product.title | escape }}"/>
+                                <img src="{{ image | img_url: '600x600' }}" alt="{{ product.title | escape }}" loading="lazy"/>
                             </picture>
                         </a>
-                        <span class="zoom-mobile"><img src="{{ image | img_url: '860x860' }}" alt="" /></span>
+                        <span class="zoom-mobile"><img src="{{ image | img_url: '860x860' }}" alt="" loading="lazy" /></span>
                     </div>
                     {% assign image_exclude = image_exclude | append: image.src | append: "<|>" %}
                 {% endif %}
@@ -158,9 +158,13 @@
         {% endcapture %}
         
         <div class="product-photo-container" data-photoui="{{ usedPhotoUI | json }}">
+            {%- comment -%}
+                Every carousel image is lazy loaded except the first slide's (its photo and its mobile zoom image),
+                which is in view when the page loads
+            {%- endcomment -%}
+            {%- capture carousel_images -%}{{ product_images }}{{ variant_images }}{%- endcapture -%}
             <div class="owl-carousel">
-                {{product_images}}
-                {{variant_images}}
+                {{ carousel_images | replace_first: 'loading="lazy"', 'loading="eager"' | replace_first: 'loading="lazy"', 'loading="eager"' }}
             </div>
         </div>
 

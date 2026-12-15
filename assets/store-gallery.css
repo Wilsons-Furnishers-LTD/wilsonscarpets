@@ -278,15 +278,14 @@ main.main-content {
   line-height: 30px;
 }
 .store-gallery__text p {
-  margin: 0;
+  margin: 0 0 1.2em;
+}
+.store-gallery__text p:last-child {
+  margin-bottom: 0;
 }
 .store-gallery__text a {
-  color: #414B52;
-  font-weight: 700;
+  color: #ba3c3d;
   text-decoration: underline;
-}
-.store-gallery__text a strong {
-  font-weight: 700;
 }
 
 @supports (overflow: clip) {

@@ -568,7 +568,7 @@
 
         size_select();
         updatePrice();
-        {% if product.type == 'Laminate' or product.type == 'LVT' %}
+        {% if product.type == 'Laminate' or product.type == 'LVT' or product.type == 'Real Wood' %}
             updateLinworkAttribute();
         {% endif %}
         check_submit_button();
@@ -941,7 +941,7 @@
         });
     {% endif %}
 
-    {% if product.type == 'Laminate' or product.type == 'LVT' %}
+    {% if product.type == 'Laminate' or product.type == 'LVT' or product.type == 'Real Wood' %}
         function updateLinworkAttribute() {
             var thisPackQuantity = parseInt(  jQuery('#priceCalculator #quantity').val() );
             // update the price as well:

@@ -273,15 +273,37 @@
                     root.hidden = false;
                     if (reviews.length > 3) setupCarousel(list);
                 } catch (e) {
-                    // Wrong Place ID, Places API (Legacy) not enabled, or the request was blocked - leave the section hidden
+                    // Wrong Place ID, Places API (Legacy) not enabled, the request was blocked, or the project's daily
+                    // request cap has been reached (OVER_QUERY_LIMIT) - remove the section
                     console.warn('Store Google Reviews: could not load reviews', e);
+                    if (/OVER_QUERY_LIMIT/.test(e && e.message)) {
+                        try { localStorage.setItem(LIMIT_KEY, String(Date.now() + LIMIT_PAUSE)); } catch (err) {}
+                    }
+                    removeSection();
                 }
+            }
+
+            // Takes the section out of the page, and its block wrapper on the full store page if that's left empty,
+            // so no gap is left behind
+            function removeSection() {
+                var part = root.closest('.full-store-page__part');
+                root.remove();
+                if (part && !part.querySelector('*:not(script):not(link):not(style)')) part.hidden = true;
+            }
+
+            // After the daily cap was hit, skip the request (and loading the Maps script) on this browser for a while
+            var LIMIT_KEY = 'storeReviewsLimitUntil';
+            var LIMIT_PAUSE = 3 * 60 * 60 * 1000; // 3 hours
+            function limitReached() {
+                try { return Number(localStorage.getItem(LIMIT_KEY)) > Date.now(); } catch (err) { return false; }
             }
 
             // Each Place Details request is billed, so only make it when the section is about to scroll into view.
             // The section is hidden until reviews load, so watch a zero-height marker placed just before it.
             function load() { window.storeLoadGoogleMaps(init); }
-            if ('IntersectionObserver' in window) {
+            if (limitReached()) {
+                removeSection();
+            } else if ('IntersectionObserver' in window) {
                 var marker = document.createElement('div');
                 marker.setAttribute('aria-hidden', 'true');
                 root.parentNode.insertBefore(marker, root);

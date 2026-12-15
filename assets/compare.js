@@ -741,6 +741,15 @@ class Compare {
         return packSize > 0 ? packSize : null;
     }
 
+    // From the "Before Label_" tag, e.g. "Before Label_From" -> "From", else "Only", matching snippets/product-details-top.liquid
+    getPriceLabel(product) {
+        const prefix = 'Before Label_';
+        const tag = (product.tags || []).filter(tag => tag.includes(prefix)).pop();
+        const label = tag ? tag.replace(prefix, '').trim() : '';
+
+        return label || 'Only';
+    }
+
     createPriceValue(product) {
         const fragment = document.createDocumentFragment();
 
@@ -762,7 +771,7 @@ class Compare {
         price.className = 'compare-product-price';
         const only = document.createElement('span');
         only.className = 'compare-product-price__only';
-        only.textContent = 'Only';
+        only.textContent = this.getPriceLabel(product);
         price.append(only, ` ${this.formatPrice(priceCents)}${this.getPriceUnit(product.type)} `);
         fragment.prepend(price);
 

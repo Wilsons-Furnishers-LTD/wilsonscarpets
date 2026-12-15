@@ -10,8 +10,8 @@ class Compare {
         this.viewFullLink = options.products ? null : document.querySelector('.compare-modal__view-full');
         this.addProductContainer = options.products ? null : document.querySelector('.compare-modal__add-product');
         this.productsByType = new Map();
-        // The label column is narrower below 769px, see the labelColumnWidth getter
-        this.smallScreenQuery = window.matchMedia('(max-width: 768px)');
+        // The label column is wider above 475px, see the labelColumnWidth getter
+        this.labelColumnQuery = window.matchMedia('(min-width: 476px)');
         // The product columns are narrower below 500px, see the productColumnWidth getter
         this.extraSmallScreenQuery = window.matchMedia('(max-width: 499px)');
         // Types where someone tried to add a product past the limit, which shows the limit warning
@@ -33,7 +33,7 @@ class Compare {
 
         if (!this.products) this.bindModalEvents();
 
-        // Resize the columns of the tables already shown when crossing 769px or 500px
+        // Resize the columns of the tables already shown when crossing 476px or 500px
         const resizeColumns = () => {
             if (!this.gridsContainer) return;
 
@@ -43,7 +43,7 @@ class Compare {
             this.updateGridWidths();
         };
 
-        this.smallScreenQuery.addEventListener('change', resizeColumns);
+        this.labelColumnQuery.addEventListener('change', resizeColumns);
         this.extraSmallScreenQuery.addEventListener('change', resizeColumns);
 
         this.renderNav();
@@ -240,9 +240,9 @@ class Compare {
     }
 
     updateOpenButton() {
-        if (!this.openButton) return;
-
         const count = this.getProducts().length;
+
+        if (!this.openButton) return;
 
         this.openButton.hidden = !count;
         this.openButton.setAttribute('aria-label', `Compare products (${count})`);
@@ -480,6 +480,9 @@ class Compare {
 
         this.renderNav();
         this.renderGrid();
+
+        // Nothing left to compare, so close the modal as clearing does
+        if (!products.length) this.closeModal();
     }
 
     // Shared between the modal and the comparison page, so a product is only fetched once
@@ -668,7 +671,48 @@ class Compare {
         return productCard;
     }
 
+    // The custom.specifications metafield (templates/product.compare.liquid) as label/value pairs,
+    // from its "Label: Value" lines, matching snippets/product-specifications.liquid
+    getMetafieldSpecifications(product) {
+        const lines = product.metafields?.specifications;
+
+        if (!Array.isArray(lines)) return [];
+
+        return lines
+            .filter(line => typeof line === 'string' && line.includes(':'))
+            .map(line => {
+                const index = line.indexOf(':');
+
+                return { label: line.slice(0, index).trim(), value: line.slice(index + 1).trim() };
+            })
+            .filter(({ label, value }) => label && value);
+    }
+
+    // Labels from the products' custom.specifications metafields that aren't already a tag specification row
+    getMetafieldSpecificationLabels(type, products) {
+        const existing = new Set(this.getSpecifications(type).map(label => label.toLowerCase()));
+        const labels = new Map();
+
+        products.forEach(product => {
+            this.getMetafieldSpecifications(product).forEach(({ label }) => {
+                const key = label.toLowerCase();
+
+                if (!existing.has(key) && !labels.has(key)) labels.set(key, label);
+            });
+        });
+
+        return [...labels.values()];
+    }
+
+    // The custom.specifications metafield value wins over the "Label_" tag
     getSpecificationValue(product, specification) {
+        const metafieldValue = this.getMetafieldSpecifications(product)
+            .filter(({ label }) => label.toLowerCase() === specification.toLowerCase())
+            .map(({ value }) => value)
+            .join(', ');
+
+        if (metafieldValue) return metafieldValue;
+
         const prefix = `${specification}_`;
 
         const value = (product.tags || [])
@@ -697,6 +741,15 @@ class Compare {
         return packSize > 0 ? packSize : null;
     }
 
+    // From the "Before Label_" tag, e.g. "Before Label_From" -> "From", else "Only", matching snippets/product-details-top.liquid
+    getPriceLabel(product) {
+        const prefix = 'Before Label_';
+        const tag = (product.tags || []).filter(tag => tag.includes(prefix)).pop();
+        const label = tag ? tag.replace(prefix, '').trim() : '';
+
+        return label || 'Only';
+    }
+
     createPriceValue(product) {
         const fragment = document.createDocumentFragment();
 
@@ -718,7 +771,7 @@ class Compare {
         price.className = 'compare-product-price';
         const only = document.createElement('span');
         only.className = 'compare-product-price__only';
-        only.textContent = 'Only';
+        only.textContent = this.getPriceLabel(product);
         price.append(only, ` ${this.formatPrice(priceCents)}${this.getPriceUnit(product.type)} `);
         fragment.prepend(price);
 
@@ -765,9 +818,7 @@ class Compare {
     }
 
     get labelColumnWidth() {
-        if (this.extraSmallScreenQuery.matches) return 100;
-
-        return this.smallScreenQuery.matches ? 120 : 160;
+        return this.labelColumnQuery.matches ? 170 : 120;
     }
 
     get productColumnWidth() {
@@ -870,7 +921,7 @@ class Compare {
             this.createRow('Stock', products, product => this.createStockValue(product))
         );
 
-        this.getSpecifications(type)
+        [...this.getSpecifications(type), ...this.getMetafieldSpecificationLabels(type, products)]
             // Skip specifications none of the products have
             .filter(specification => products.some(product => this.getSpecificationValue(product, specification) !== '-'))
             .forEach(specification => {

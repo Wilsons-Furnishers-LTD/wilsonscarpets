@@ -1,6 +1,7 @@
 {%- comment -%}
     Popup opened by the "In-store appointment" buttons on collection pages (snippets/product-grid-item.liquid).
-    Included in layout/theme.liquid. The booking form is an app block (e.g. Wilsons Forms), added in the theme editor.
+    Included in layout/theme.liquid through the section group sections/appointment-group.json, which holds the booking
+    form: an app block (Wilsons Forms), editable in the theme editor.
     Until one is added, a link to the stores page is shown instead.
 {%- endcomment -%}
 {{ 'appointment-modal.css' | asset_url | stylesheet_tag }}

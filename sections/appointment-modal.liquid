@@ -3,6 +3,7 @@
     Included in layout/theme.liquid through the section group sections/appointment-group.json, which holds the booking
     form: an app block (Wilsons Forms), editable in the theme editor.
     Until one is added, a link to the stores page is shown instead.
+    The product whose button was clicked is sent with the booking, as "Product".
 {%- endcomment -%}
 {{ 'appointment-modal.css' | asset_url | stylesheet_tag }}
 
@@ -12,7 +13,6 @@
         <button type="button" class="appointment-modal__close" data-appointment-close aria-label="Close">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
-        <p class="appointment-modal__product" data-appointment-product hidden></p>
         {% if section.settings.text != blank %}
             <div class="appointment-modal__text">{{ section.settings.text }}</div>
         {% endif %}
@@ -31,11 +31,24 @@
         var modal = document.getElementById('AppointmentModal');
         // Without <dialog> support the buttons stay as links to the stores page
         if (!modal || typeof modal.showModal !== 'function') return;
-        var product = modal.querySelector('[data-appointment-product]');
+
+        // The Wilsons Forms app saves and emails any field named contact[...]
+        function setProduct(title) {
+            var form = modal.querySelector('.hv__form');
+            if (!form) return;
+            var input = form.querySelector('[data-appointment-product]');
+            if (!input) {
+                input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'contact[Product]';
+                input.setAttribute('data-appointment-product', '');
+                form.prepend(input);
+            }
+            input.value = title || ''; // the app leaves out empty answers
+        }
 
         function open(title) {
-            product.textContent = title || '';
-            product.hidden = !title;
+            setProduct(title);
             if (!modal.open) modal.showModal();
             document.documentElement.classList.add('appointment-modal-open');
         }

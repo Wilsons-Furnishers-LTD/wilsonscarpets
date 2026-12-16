@@ -36,7 +36,8 @@
   fill: #fff;
 }
 
-.compare-button {
+.compare-button,
+.card-action {
   z-index: 1;
   color: #414B52;
   font: inherit;
@@ -55,12 +56,15 @@
   transition: all 0.3s ease;
   transition-delay: 0.3s;
 }
-.compare-button:hover {
+.compare-button:hover,
+.card-action:hover {
   color: #414B52;
   border-color: #414B52;
   background-color: #F2BF00;
 }
-.compare-button[data-tooltip]::before, .compare-button[data-tooltip]::after {
+.compare-button[data-tooltip]::before, .compare-button[data-tooltip]::after,
+.card-action[data-tooltip]::before,
+.card-action[data-tooltip]::after {
   position: absolute;
   top: 50%;
   transform: translate(4px, -50%);
@@ -69,14 +73,16 @@
   visibility: hidden;
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
 }
-.compare-button[data-tooltip]::before {
+.compare-button[data-tooltip]::before,
+.card-action[data-tooltip]::before {
   content: "";
   right: calc(100% + 7px);
   border: 7px solid transparent;
   border-right-width: 0;
   border-left-color: #F2BF00;
 }
-.compare-button[data-tooltip]::after {
+.compare-button[data-tooltip]::after,
+.card-action[data-tooltip]::after {
   content: attr(data-tooltip);
   right: calc(100% + 12px);
   padding: 5px 10px;
@@ -88,7 +94,11 @@
   line-height: 1.2;
   white-space: nowrap;
 }
-.compare-button[data-tooltip]:hover::before, .compare-button[data-tooltip]:hover::after, .compare-button[data-tooltip]:focus-visible::before, .compare-button[data-tooltip]:focus-visible::after {
+.compare-button[data-tooltip]:hover::before, .compare-button[data-tooltip]:hover::after, .compare-button[data-tooltip]:focus-visible::before, .compare-button[data-tooltip]:focus-visible::after,
+.card-action[data-tooltip]:hover::before,
+.card-action[data-tooltip]:hover::after,
+.card-action[data-tooltip]:focus-visible::before,
+.card-action[data-tooltip]:focus-visible::after {
   opacity: 1;
   visibility: visible;
   transform: translate(0, -50%);
@@ -111,10 +121,37 @@
   .compare-button[data-tooltip]:hover::before,
   .compare-button[data-tooltip]:hover::after,
   .compare-button[data-tooltip]:focus-visible::before,
-  .compare-button[data-tooltip]:focus-visible::after {
+  .compare-button[data-tooltip]:focus-visible::after,
+  .card-action[data-tooltip]:hover::before,
+  .card-action[data-tooltip]:hover::after,
+  .card-action[data-tooltip]:focus-visible::before,
+  .card-action[data-tooltip]:focus-visible::after {
     animation: none;
   }
 }
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: calc(20px - 0.875rem);
+}
+@media only screen and (max-width: 47.99em) {
+  .card-actions {
+    right: calc(20px - 0.625rem);
+  }
+}
+.card-actions .card-action {
+  box-sizing: border-box;
+  position: relative;
+  top: auto;
+  right: auto;
+}
+.card-actions .card-action:hover {
+  z-index: 2;
+}
+
 .compare-modal__header--amount {
   display: flex;
 }

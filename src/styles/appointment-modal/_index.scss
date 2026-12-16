@@ -28,8 +28,14 @@
         }
     }
 
-    &__text {
+    &__heading {
+        margin: 0 0 12px;
         padding-right: 48px; // clear of the close button
+        font-size: 1.75rem;
+        line-height: 1.2;
+    }
+
+    &__text {
         margin-bottom: 20px;
     }
 

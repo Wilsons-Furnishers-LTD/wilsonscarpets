@@ -7,8 +7,9 @@
 {%- endcomment -%}
 {{ 'appointment-modal.css' | asset_url | stylesheet_tag }}
 
-<dialog class="appointment-modal" id="AppointmentModal" aria-label="{{ section.settings.heading | escape }}">
+<dialog class="appointment-modal" id="AppointmentModal" aria-labelledby="AppointmentModalHeading">
     <div class="appointment-modal__inner">
+        <h2 class="appointment-modal__heading" id="AppointmentModalHeading">{{ section.settings.heading | escape }}</h2>
         <button type="button" class="appointment-modal__close" data-appointment-close aria-label="Close">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -88,8 +89,7 @@
         {
             "type": "text",
             "id": "heading",
-            "label": "Popup name",
-            "info": "Not shown on the page. Read out by screen readers when the popup opens.",
+            "label": "Heading",
             "default": "Book an in-store appointment"
         },
         {

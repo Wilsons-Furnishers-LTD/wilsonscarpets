@@ -272,10 +272,6 @@
             </ul>
             <span class="length">{{ value_colors.size }} {{ value_colors.size | pluralize: ' colour', ' colours' | append: ' <span>available</span>' }}</span>
           {% endif %}
-          {% comment %}<!-- kept outside .buttons-set, as choosing a swatch points every link in there at the product -->{% endcomment %}
-          {% if showAppointmentButton %}
-            <a class="button button-second appointment-button" href="/pages/stores">In-store appointment</a>
-          {% endif %}
           <div class="buttons-set">
             <a class="button" href="{{ product.url }}">View Product</a>
 
@@ -302,6 +298,10 @@
             {% endif %}
 
           </div>
+          {% comment %}<!-- kept outside .buttons-set, as choosing a swatch points every link in there at the product -->{% endcomment %}
+          {% if showAppointmentButton %}
+            <a class="button button-second appointment-button" href="/pages/stores">In-store appointment</a>
+          {% endif %}
         </div>
       </div>
     <!-- .prod-caption -->

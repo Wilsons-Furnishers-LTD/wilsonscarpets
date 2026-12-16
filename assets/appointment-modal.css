@@ -41,6 +41,9 @@
 .appointment-modal .hv.is-ready.hv--on-contact .hv__progress-row {
   display: none;
 }
+.appointment-modal .hv .hv__step--done {
+  padding-top: 0;
+}
 .appointment-modal .appointment-modal__close {
   position: absolute;
   top: 20px;

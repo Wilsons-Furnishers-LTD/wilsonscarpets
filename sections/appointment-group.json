@@ -17,7 +17,7 @@
         "wilsons_forms_home_visit_form_XDEM7P": {
           "type": "shopify://apps/wilsons-forms/blocks/home-visit-form/01a1e974-9f98-7f9e-be3d-27eb5e89be70",
           "settings": {
-            "form_handle": "home-visit-copy",
+            "form_handle": "book-in-store-appointment",
             "heading": "",
             "intro": "",
             "start_label": "",
@@ -27,7 +27,6 @@
             "submit_label": "Book my appointment",
             "show_address": true,
             "address_required": true,
-            "google_maps_api_key": "AIzaSyAfJF25Go3VDnkDQjYBtTXFRMG8ryjCIoc",
             "more_info_heading": "Would you like to add more information to your appointment details?",
             "more_info_text": "",
             "more_info_button": "Continue",

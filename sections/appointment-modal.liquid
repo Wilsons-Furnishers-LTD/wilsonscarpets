@@ -1,0 +1,91 @@
+{%- comment -%}
+    Popup opened by the "In-store appointment" buttons on collection pages (snippets/product-grid-item.liquid).
+    Included in layout/theme.liquid. The booking form is an app block (e.g. Wilsons Forms), added in the theme editor.
+    Until one is added, a link to the stores page is shown instead.
+{%- endcomment -%}
+{{ 'appointment-modal.css' | asset_url | stylesheet_tag }}
+
+<dialog class="appointment-modal" id="AppointmentModal" aria-labelledby="AppointmentModalHeading">
+    <div class="appointment-modal__inner">
+        <h2 class="appointment-modal__heading" id="AppointmentModalHeading">{{ section.settings.heading | escape }}</h2>
+        <button type="button" class="appointment-modal__close" data-appointment-close aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <p class="appointment-modal__product" data-appointment-product hidden></p>
+        {% if section.settings.text != blank %}
+            <div class="appointment-modal__text">{{ section.settings.text }}</div>
+        {% endif %}
+        {% if section.blocks.size > 0 %}
+            {% for block in section.blocks %}
+                {% render block %}
+            {% endfor %}
+        {% else %}
+            <a class="button" href="/pages/stores">Find your nearest store</a>
+        {% endif %}
+    </div>
+</dialog>
+
+<script>
+    (function () {
+        var modal = document.getElementById('AppointmentModal');
+        // Without <dialog> support the buttons stay as links to the stores page
+        if (!modal || typeof modal.showModal !== 'function') return;
+        var product = modal.querySelector('[data-appointment-product]');
+
+        function open(title) {
+            product.textContent = title || '';
+            product.hidden = !title;
+            if (!modal.open) modal.showModal();
+            document.documentElement.classList.add('appointment-modal-open');
+        }
+
+        // On the document, as filtering replaces the product cards
+        document.addEventListener('click', function (e) {
+            var button = e.target.closest('[data-appointment-open]');
+            // Leave cmd/ctrl/shift click to open the link in a new tab or window
+            if (!button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            open(button.getAttribute('data-product-title'));
+        });
+
+        modal.querySelector('[data-appointment-close]').addEventListener('click', function () { modal.close(); });
+        // The dark area around the popup counts as the dialog itself
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) modal.close();
+        });
+        modal.addEventListener('close', function () {
+            document.documentElement.classList.remove('appointment-modal-open');
+        });
+
+        // Theme editor: show the popup while its section is selected
+        document.addEventListener('shopify:section:select', function (e) {
+            if (e.target.contains(modal)) open();
+        });
+        document.addEventListener('shopify:section:deselect', function (e) {
+            if (e.target.contains(modal) && modal.open) modal.close();
+        });
+    })();
+</script>
+
+{% schema %}
+{
+    "name": "Appointment popup",
+    "settings": [
+        {
+            "type": "text",
+            "id": "heading",
+            "label": "Heading",
+            "default": "Book an in-store appointment"
+        },
+        {
+            "type": "richtext",
+            "id": "text",
+            "label": "Text",
+            "default": "<p>Visit your local Wilsons store to see this product in person and get advice from our team.</p>"
+        }
+    ],
+    "blocks": [
+        { "type": "@app" }
+    ]
+}
+{% endschema %}

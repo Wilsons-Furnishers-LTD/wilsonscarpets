@@ -28,14 +28,8 @@
         }
     }
 
-    &__heading {
-        margin: 0 0 12px;
-        padding-right: 48px;
-        font-size: 1.75rem;
-        line-height: 1.2;
-    }
-
     &__text {
+        padding-right: 48px; // clear of the close button
         margin-bottom: 20px;
     }
 
@@ -49,6 +43,11 @@
     // Its progress bar is hidden but still takes up space on the contact details step
     .hv.is-ready.hv--on-contact .hv__progress-row {
         display: none;
+    }
+
+    // The thank you message shown after submitting
+    .hv .hv__step--done {
+        padding-top: 0;
     }
 
     .appointment-modal__close {

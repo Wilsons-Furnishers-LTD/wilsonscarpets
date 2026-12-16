@@ -10,13 +10,13 @@
 {{ 'store-google-reviews.css' | asset_url | stylesheet_tag }}
 {%- comment -%}
     Store Google reviews: a centred heading and a row of review cards (stars, text, reviewer initial, name, date)
-    for the current store, loaded live in the browser with the Places API (New) - Place.fetchFields(). Google returns up to 5.
+    for the current store, loaded live in the browser with the Places API (Legacy) - PlacesService.getDetails(). Google returns up to 5.
     The cards sit in rows (5 across on desktop), left-aligned when a row isn't full.
 
     Needs, on the store_page metaobject definition:
       google_place_id - single line text, the store's Google Place ID (starts "ChIJ...").
                         Find it at https://developers.google.com/maps/documentation/places/web-service/place-id
-    And on the Google Cloud project for the API key: "Places API (New)" enabled.
+    And on the Google Cloud project for the API key: "Places API" (the legacy one, also used by the store locator's search) enabled.
 
     A summary of the store on Google (heading + name, address, average rating, stars, review count, "See All Reviews")
     sits above the reviews, or beside them when there are fewer than 4; see showSummary().
@@ -219,12 +219,46 @@
                 if (side) body.classList.add('is-side');
             }
 
+            // Place Details from the Places API (Legacy) - PlacesService.getDetails(). All one request.
+            function getDetails(places) {
+                return new Promise(function (resolve, reject) {
+                    var service = new places.PlacesService(document.createElement('div'));
+                    service.getDetails({
+                        placeId: placeId,
+                        fields: ['name', 'formatted_address', 'rating', 'user_ratings_total', 'reviews']
+                    }, function (result, status) {
+                        if (status === places.PlacesServiceStatus.OK && result) resolve(result);
+                        else reject(new Error('PlacesService.getDetails: ' + status));
+                    });
+                });
+            }
+
+            // Legacy results use snake_case field names; map them to the names reviewCard() and showSummary() read
+            function normalise(result) {
+                return {
+                    displayName: result.name,
+                    formattedAddress: result.formatted_address,
+                    rating: result.rating,
+                    userRatingCount: result.user_ratings_total,
+                    reviews: (result.reviews || []).map(function (r) {
+                        return {
+                            rating: r.rating,
+                            text: r.text,
+                            relativePublishTimeDescription: r.relative_time_description,
+                            authorAttribution: {
+                                displayName: r.author_name,
+                                photoURI: r.profile_photo_url,
+                                uri: r.author_url
+                            }
+                        };
+                    })
+                };
+            }
+
             async function init() {
                 try {
                     var places = await google.maps.importLibrary('places');
-                    var place = new places.Place({ id: placeId });
-                    // All one request, billed once at the reviews/rating tier
-                    await place.fetchFields({ fields: ['reviews', 'displayName', 'formattedAddress', 'rating', 'userRatingCount'] });
+                    var place = normalise(await getDetails(places));
 
                     var reviews = (place.reviews || [])
                         .filter(function (r) { return (r.rating || 0) >= minRating; })
@@ -239,12 +273,50 @@
                     root.hidden = false;
                     if (reviews.length > 3) setupCarousel(list);
                 } catch (e) {
-                    // Wrong Place ID, Places API (New) not enabled, or the request was blocked - leave the section hidden
+                    // Wrong Place ID, Places API (Legacy) not enabled, the request was blocked, or the project's daily
+                    // request cap has been reached (OVER_QUERY_LIMIT) - remove the section
                     console.warn('Store Google Reviews: could not load reviews', e);
+                    if (/OVER_QUERY_LIMIT/.test(e && e.message)) {
+                        try { localStorage.setItem(LIMIT_KEY, String(Date.now() + LIMIT_PAUSE)); } catch (err) {}
+                    }
+                    removeSection();
                 }
             }
 
-            window.storeLoadGoogleMaps(init);
+            // Takes the section out of the page, and its block wrapper on the full store page if that's left empty,
+            // so no gap is left behind
+            function removeSection() {
+                var part = root.closest('.full-store-page__part');
+                root.remove();
+                if (part && !part.querySelector('*:not(script):not(link):not(style)')) part.hidden = true;
+            }
+
+            // After the daily cap was hit, skip the request (and loading the Maps script) on this browser for a while
+            var LIMIT_KEY = 'storeReviewsLimitUntil';
+            var LIMIT_PAUSE = 3 * 60 * 60 * 1000; // 3 hours
+            function limitReached() {
+                try { return Number(localStorage.getItem(LIMIT_KEY)) > Date.now(); } catch (err) { return false; }
+            }
+
+            // Each Place Details request is billed, so only make it when the section is about to scroll into view.
+            // The section is hidden until reviews load, so watch a zero-height marker placed just before it.
+            function load() { window.storeLoadGoogleMaps(init); }
+            if (limitReached()) {
+                removeSection();
+            } else if ('IntersectionObserver' in window) {
+                var marker = document.createElement('div');
+                marker.setAttribute('aria-hidden', 'true');
+                root.parentNode.insertBefore(marker, root);
+                var observer = new IntersectionObserver(function (entries) {
+                    if (!entries.some(function (e) { return e.isIntersecting; })) return;
+                    observer.disconnect();
+                    marker.remove();
+                    load();
+                }, { rootMargin: '400px 0px' });
+                observer.observe(marker);
+            } else {
+                load();
+            }
         })();
     </script>
 {% elsif request.design_mode %}

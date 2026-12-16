@@ -29,6 +29,7 @@ const styleEntries = [
   'store-gallery',
   'store-map',
   'store-google-reviews',
+  'appointment-modal',
 ];
 
 const configs = [];

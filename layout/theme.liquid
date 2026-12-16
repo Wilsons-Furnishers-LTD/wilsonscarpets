@@ -267,6 +267,9 @@ window.KlarnaThemeGlobals.data_purchase_amount =
 
 
 {% section 'compare-modal' %}
+{% if template.name == 'collection' %}
+{% section 'appointment-modal' %}
+{% endif %}
 {% section 'footer-scripts' %}
 
 <script src="{{ 'owl.carousel.js' | asset_url }}" defer></script>

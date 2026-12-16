@@ -1,15 +1,18 @@
 {%- comment -%}
-    Popup opened by the "In-store appointment" buttons on collection pages (snippets/product-grid-item.liquid).
+    Popups opened by the "In-store appointment" and "Book home measure" buttons on collection pages
+    (snippets/product-grid-item.liquid). One section per popup: a button opens the one whose Opened by setting matches
+    its data-appointment-open.
     Included in layout/theme.liquid through the section group sections/appointment-group.json, which holds the booking
-    form: an app block (Wilsons Forms), editable in the theme editor.
-    Until one is added, a link to the stores page is shown instead.
+    forms: app blocks (Wilsons Forms), editable in the theme editor.
+    Until one is added, a link to a related page is shown instead.
     The product whose button was clicked is sent with the booking, as "Product".
 {%- endcomment -%}
+{%- assign popup_id = 'AppointmentModal-' | append: section.settings.popup -%}
 {{ 'appointment-modal.css' | asset_url | stylesheet_tag }}
 
-<dialog class="appointment-modal" id="AppointmentModal" aria-labelledby="AppointmentModalHeading">
+<dialog class="appointment-modal" tabindex="-1" id="{{ popup_id }}" aria-labelledby="{{ popup_id }}-heading">
     <div class="appointment-modal__inner">
-        <h2 class="appointment-modal__heading" id="AppointmentModalHeading">{{ section.settings.heading | escape }}</h2>
+        <h2 class="appointment-modal__heading" id="{{ popup_id }}-heading">{{ section.settings.heading | escape }}</h2>
         <button type="button" class="appointment-modal__close" data-appointment-close aria-label="Close">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -20,6 +23,8 @@
             {% for block in section.blocks %}
                 {% render block %}
             {% endfor %}
+        {% elsif section.settings.popup == 'home-measure' %}
+            <a class="button" href="/pages/measuring-and-estimating">Measuring &amp; estimating</a>
         {% else %}
             <a class="button" href="/pages/stores">Find your nearest store</a>
         {% endif %}
@@ -28,8 +33,8 @@
 
 <script>
     (function () {
-        var modal = document.getElementById('AppointmentModal');
-        // Without <dialog> support the buttons stay as links to the stores page
+        var modal = document.getElementById({{ popup_id | json }});
+        // Without <dialog> support the buttons stay as links
         if (!modal || typeof modal.showModal !== 'function') return;
 
         // The Wilsons Forms app saves and emails any field named contact[...]
@@ -47,15 +52,54 @@
             input.value = title || ''; // the app leaves out empty answers
         }
 
+        // The Wilsons Forms script only starts the first form on the page. For any other, run it again the first time
+        // the popup opens, with this form as the only one it can find.
+        function startForm() {
+            var form = modal.querySelector('[data-home-visit]');
+            var appScript = document.querySelector('script[src*="/home-visit.js"]');
+            if (!form || !appScript || form.classList.contains('is-ready') || form.hasAttribute('data-starting')) return;
+            form.setAttribute('data-starting', '');
+
+            var others = Array.prototype.filter.call(document.querySelectorAll('[data-home-visit]'), function (other) {
+                return other !== form;
+            });
+            others.forEach(function (other) { other.removeAttribute('data-home-visit'); });
+
+            // It also adds the Google Maps script, which must only be loaded once: use the one already there
+            var head = document.head;
+            head.appendChild = function (node) {
+                var loaded = window.google && window.google.maps && window.google.maps.importLibrary;
+                if (loaded && node.src && node.src.indexOf('https://maps.googleapis.com/') === 0 && window.hvInitPlaces) {
+                    window.hvInitPlaces();
+                    return node;
+                }
+                return Node.prototype.appendChild.call(head, node);
+            };
+
+            function done() {
+                delete head.appendChild;
+                others.forEach(function (other) { other.setAttribute('data-home-visit', ''); });
+                form.removeAttribute('data-starting');
+            }
+            var script = document.createElement('script');
+            script.src = appScript.src;
+            script.onload = done;
+            script.onerror = done;
+            document.body.appendChild(script);
+        }
+
         function open(title) {
             setProduct(title);
+            // The app's own script is deferred, so has run by DOMContentLoaded
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startForm, { once: true });
+            else startForm();
             if (!modal.open) modal.showModal();
             document.documentElement.classList.add('appointment-modal-open');
         }
 
         // On the document, as filtering replaces the product cards
         document.addEventListener('click', function (e) {
-            var button = e.target.closest('[data-appointment-open]');
+            var button = e.target.closest('[data-appointment-open="{{ section.settings.popup }}"]');
             // Leave cmd/ctrl/shift click to open the link in a new tab or window
             if (!button || e.metaKey || e.ctrlKey || e.shiftKey) return;
             e.preventDefault();
@@ -86,6 +130,16 @@
 {
     "name": "Appointment popup",
     "settings": [
+        {
+            "type": "select",
+            "id": "popup",
+            "label": "Opened by",
+            "options": [
+                { "value": "in-store", "label": "In-store appointment button" },
+                { "value": "home-measure", "label": "Book home measure button" }
+            ],
+            "default": "in-store"
+        },
         {
             "type": "text",
             "id": "heading",

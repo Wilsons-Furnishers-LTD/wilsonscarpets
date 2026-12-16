@@ -9,7 +9,7 @@
  */
 {
   "type": "custom.appointment",
-  "name": "Appointment popup",
+  "name": "Appointment popups",
   "sections": {
     "appointment-modal": {
       "type": "appointment-modal",
@@ -45,10 +45,51 @@
       "block_order": [
         "wilsons_forms_home_visit_form_XDEM7P"
       ],
-      "settings": {}
+      "settings": {
+        "popup": "in-store"
+      }
+    },
+    "home-measure-modal": {
+      "type": "appointment-modal",
+      "blocks": {
+        "wilsons_forms_home_measure": {
+          "type": "shopify://apps/wilsons-forms/blocks/home-visit-form/01a1e974-9f98-7f9e-be3d-27eb5e89be70",
+          "settings": {
+            "form_handle": "book-home-measure",
+            "heading": "",
+            "intro": "",
+            "start_label": "",
+            "show_store_step": false,
+            "contact_position": "start",
+            "contact_heading": "How can we reach you?",
+            "contact_text": "We'll be in touch to arrange your home measure.",
+            "submit_label": "Book my home measure",
+            "show_address": true,
+            "address_required": true,
+            "more_info_heading": "Would you like to add more information to your home measure details?",
+            "more_info_text": "",
+            "more_info_button": "Continue",
+            "success_heading": "Thanks, we've got your details!",
+            "success_text": "<p>One of our flooring experts will be in touch shortly to arrange your home measure.</p>",
+            "klaviyo_public_key": "",
+            "klaviyo_event_name": "Booked Home Visit",
+            "klaviyo_list_id": "",
+            "consent_label": "Keep me updated with offers and inspiration from Wilsons Carpets by email. You can unsubscribe at any time."
+          }
+        }
+      },
+      "block_order": [
+        "wilsons_forms_home_measure"
+      ],
+      "settings": {
+        "popup": "home-measure",
+        "heading": "Book a home measure",
+        "text": "<p>Our flooring experts will visit your home to measure up and give you advice.</p>"
+      }
     }
   },
   "order": [
-    "appointment-modal"
+    "appointment-modal",
+    "home-measure-modal"
   ]
 }

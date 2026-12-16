@@ -180,7 +180,8 @@ data-cdn="{{ 'filename.js' | asset_url | split:'/assets/filename.js' | first }}/
 <script src="{{ 'main.js' | asset_url }}" type="module"></script>
 
 {{ 'main.css' | asset_url | stylesheet_tag }}
-{% if shop.metafields.custom.compare_feature == true %}
+{%- comment -%} Collection pages also use it for the round buttons on the product cards {%- endcomment -%}
+{% if shop.metafields.custom.compare_feature == true or template.name == 'collection' %}
 {{ 'compare.css' | asset_url | stylesheet_tag }}
 {% endif  %}
 {{ 'search.css' | asset_url | stylesheet_tag }}

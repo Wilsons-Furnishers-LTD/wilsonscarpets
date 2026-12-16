@@ -45,7 +45,10 @@
 
     }
 }
-.compare-button {
+// .card-action: the other round buttons on the product cards (In-store appointment, Book home measure). They only
+// share the look: compare.js treats anything with .compare-button as a compare button.
+.compare-button,
+.card-action {
     z-index: 1;
     color: v.$wilson-grey;
 	font: inherit;
@@ -120,8 +123,34 @@
     .compare-button[data-tooltip]:hover::before,
     .compare-button[data-tooltip]:hover::after,
     .compare-button[data-tooltip]:focus-visible::before,
-    .compare-button[data-tooltip]:focus-visible::after {
+    .compare-button[data-tooltip]:focus-visible::after,
+    .card-action[data-tooltip]:hover::before,
+    .card-action[data-tooltip]:hover::after,
+    .card-action[data-tooltip]:focus-visible::before,
+    .card-action[data-tooltip]:focus-visible::after {
         animation: none;
+    }
+}
+// Stacked in the top right of the product image, under the compare button if there is one
+.card-actions {
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    .compare-button + & {
+        top: 65px;
+    }
+    .card-action {
+        box-sizing: border-box;
+        position: relative;
+        top: auto;
+        right: auto;
+        &:hover {
+            z-index: 2;
+        }
     }
 }
 .compare-modal__header--amount {

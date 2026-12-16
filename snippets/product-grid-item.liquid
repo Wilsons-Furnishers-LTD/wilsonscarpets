@@ -142,7 +142,11 @@
         </a>
       </div>
       <!-- .prod-image-wrap -->
-      <div class="product-caption">
+      {% assign showAppointmentButton = false %}
+      {% if template.name == 'collection' %}
+        {% assign showAppointmentButton = true %}
+      {% endif %}
+      <div class="product-caption{% if showAppointmentButton %} product-caption--appointment{% endif %}">
 
         <h2 class="product-name">
           <a href="{{ product.url }}">
@@ -294,6 +298,10 @@
             {% endif %}
 
           </div>
+          {% comment %}<!-- kept outside .buttons-set, as choosing a swatch points every link in there at the product -->{% endcomment %}
+          {% if showAppointmentButton %}
+            <a class="button button-second appointment-button" href="/pages/stores">In-store appointment</a>
+          {% endif %}
         </div>
       </div>
     <!-- .prod-caption -->

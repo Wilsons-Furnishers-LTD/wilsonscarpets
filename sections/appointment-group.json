@@ -45,7 +45,9 @@
       "block_order": [
         "wilsons_forms_home_visit_form_XDEM7P"
       ],
-      "settings": {}
+      "settings": {
+        "popup": "in-store"
+      }
     },
     "home-measure-modal": {
       "type": "appointment-modal",
@@ -80,6 +82,7 @@
         "wilsons_forms_home_measure"
       ],
       "settings": {
+        "popup": "home-measure",
         "heading": "Book a home measure",
         "text": "<p>Our flooring experts will visit your home to measure up and give you advice.</p>"
       }
@@ -90,3 +93,4 @@
     "home-measure-modal"
   ]
 }
+

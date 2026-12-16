@@ -1,16 +1,15 @@
 {%- comment -%}
-    Popup opened by the "In-store appointment" or "Book home measure" buttons on collection pages
-    (snippets/product-grid-item.liquid): the "Opened by" setting matches the button's data-appointment-open.
-    Included in layout/theme.liquid through the section group sections/appointment-group.json, which has one of these per
-    button. Each holds its booking form: an app block (Wilsons Forms), editable in the theme editor.
-    Until one is added, a link to the stores or measuring page is shown instead.
+    Popup opened by the "In-store appointment" buttons on collection pages (snippets/product-grid-item.liquid).
+    Included in layout/theme.liquid through the section group sections/appointment-group.json, which holds the booking
+    form: an app block (Wilsons Forms), editable in the theme editor.
+    Until one is added, a link to the stores page is shown instead.
     The product whose button was clicked is sent with the booking, as "Product".
 {%- endcomment -%}
 {{ 'appointment-modal.css' | asset_url | stylesheet_tag }}
 
-<dialog class="appointment-modal" id="AppointmentModal-{{ section.id }}" data-opened-by="{{ section.settings.opened_by }}" aria-labelledby="AppointmentModalHeading-{{ section.id }}">
+<dialog class="appointment-modal" id="AppointmentModal" aria-labelledby="AppointmentModalHeading">
     <div class="appointment-modal__inner">
-        <h2 class="appointment-modal__heading" id="AppointmentModalHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        <h2 class="appointment-modal__heading" id="AppointmentModalHeading">{{ section.settings.heading | escape }}</h2>
         <button type="button" class="appointment-modal__close" data-appointment-close aria-label="Close">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -21,8 +20,6 @@
             {% for block in section.blocks %}
                 {% render block %}
             {% endfor %}
-        {% elsif section.settings.opened_by == 'home-measure' %}
-            <a class="button" href="/pages/measuring-and-estimating">Find out about measuring</a>
         {% else %}
             <a class="button" href="/pages/stores">Find your nearest store</a>
         {% endif %}
@@ -31,8 +28,8 @@
 
 <script>
     (function () {
-        var modal = document.getElementById('AppointmentModal-{{ section.id }}');
-        // Without <dialog> support the buttons stay as links
+        var modal = document.getElementById('AppointmentModal');
+        // Without <dialog> support the buttons stay as links to the stores page
         if (!modal || typeof modal.showModal !== 'function') return;
 
         // The Wilsons Forms app saves and emails any field named contact[...]
@@ -59,9 +56,8 @@
         // On the document, as filtering replaces the product cards
         document.addEventListener('click', function (e) {
             var button = e.target.closest('[data-appointment-open]');
-            if (!button || button.getAttribute('data-appointment-open') !== modal.dataset.openedBy) return;
             // Leave cmd/ctrl/shift click to open the link in a new tab or window
-            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+            if (!button || e.metaKey || e.ctrlKey || e.shiftKey) return;
             e.preventDefault();
             open(button.getAttribute('data-product-title'));
         });
@@ -90,16 +86,6 @@
 {
     "name": "Appointment popup",
     "settings": [
-        {
-            "type": "select",
-            "id": "opened_by",
-            "label": "Opened by",
-            "options": [
-                { "value": "in-store", "label": "In-store appointment button" },
-                { "value": "home-measure", "label": "Book home measure button" }
-            ],
-            "default": "in-store"
-        },
         {
             "type": "text",
             "id": "heading",

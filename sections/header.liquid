@@ -23,13 +23,7 @@
                     {% if request.host == 'wilsons-beds.myshopify.com' or request.host == 'wilsonsbeds.com' or request.host == 'www.wilsonsbeds.com' %}
                         <img width="{{section.settings.logo_width}}" height="{{section.settings.logo_height}}" src="{{ 'wilsonsbeds-logo.svg' |  asset_url }}"  alt="{{ shop.name }}">
                     {% else %}
-                        {% if section.settings.logo_svg != blank %}
-                        <img width="{{section.settings.logo_width}}" height="{{section.settings.logo_height}}" src="{{ section.settings.logo_svg }}"  alt="{{ shop.name }}">
-                        {% elsif section.settings.logo %}
-                        <img width="{{section.settings.logo_width}}" height="{{section.settings.logo_height}}" src="{{ section.settings.logo | img_url: 'master' }} "  alt="{{ shop.name }}">
-                        {% else %}
-                        <img width="200" height="39" src="{{ 'logo.svg' | asset_url }}"  alt="{{ shop.name }}">
-                        {% endif %}
+                        <img width="{{section.settings.logo_width}}" height="{{section.settings.logo_height}}" src="{{ 'logo.svg' |  asset_url }}"  alt="{{ shop.name }}">
                     {% endif %}
                 </a>
                     
